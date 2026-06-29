@@ -162,7 +162,7 @@ export function Hero3D() {
           className="max-w-4xl text-center text-5xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-6xl md:text-7xl lg:text-8xl"
           style={{ animation: "hero-fade-up 1s 0.1s ease-out both" }}
         >
-          Engineered for{" "}
+          Engenharia para{" "}
           <span
             className="bg-clip-text text-transparent"
             style={{
@@ -170,7 +170,7 @@ export function Hero3D() {
                 "linear-gradient(110deg, var(--glow-3), var(--glow-1), var(--glow-2))",
             }}
           >
-            the future
+            o futuro
           </span>
         </h1>
 
