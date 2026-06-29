@@ -178,8 +178,8 @@ export function Hero3D() {
           className="mt-6 max-w-xl text-center text-base text-muted-foreground sm:text-lg"
           style={{ animation: "hero-fade-up 1s 0.25s ease-out both" }}
         >
-          A device that disappears into the experience. Crafted from a single
-          piece of aerospace aluminum, lit by a screen that feels like silk.
+          Um dispositivo que se funde à experiência. Feito de uma única peça
+          de alumínio aeroespacial e iluminado por uma tela que parece seda.
         </p>
 
         {/* Product stage */}
