@@ -155,7 +155,7 @@ export function Hero3D() {
             className="h-1.5 w-1.5 rounded-full"
             style={{ background: "var(--glow-1)", boxShadow: "0 0 12px var(--glow-1)" }}
           />
-          NEW · GENERATION 03
+          NOVO · GERAÇÃO 03
         </div>
 
         <h1
@@ -214,7 +214,7 @@ export function Hero3D() {
           >
             <motion.img
               src={heroProduct}
-              alt="Premium tech product floating in 3D space"
+              alt="Produto de tecnologia premium flutuando em espaço 3D"
               width={1024}
               height={1280}
               draggable={false}
@@ -273,10 +273,10 @@ export function Hero3D() {
               boxShadow: "0 10px 40px -10px color-mix(in oklab, var(--glow-1) 70%, transparent)",
             }}
           >
-            Reserve now
+            Reservar agora
           </button>
           <button className="rounded-full border border-border bg-white/5 px-7 py-3 text-sm font-medium text-foreground backdrop-blur-md transition-colors hover:bg-white/10">
-            Watch the film →
+            Assistir ao filme →
           </button>
         </div>
 
@@ -286,9 +286,9 @@ export function Hero3D() {
           style={{ animation: "hero-fade-up 1s 0.7s ease-out both" }}
         >
           {[
-            { k: "0.6", l: "mm bezel" },
+            { k: "0.6", l: "mm de borda" },
             { k: "120", l: "Hz ProMotion" },
-            { k: "48h", l: "battery life" },
+            { k: "48h", l: "de bateria" },
           ].map((s) => (
             <div key={s.l}>
               <div className="text-3xl font-semibold text-foreground">{s.k}</div>
