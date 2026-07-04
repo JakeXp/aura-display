@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { animate, motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import heroProduct from "@/assets/hero-product.png";
 
 function useIsMobile() {
@@ -17,7 +17,6 @@ function useIsMobile() {
 export function Hero3D() {
   const isMobile = useIsMobile();
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [spinning, setSpinning] = useState(false);
 
   // raw pointer position normalized -0.5..0.5
   const px = useMotionValue(0);
@@ -95,6 +94,74 @@ export function Hero3D() {
   useEffect(() => {
     scale.set(hover && !isMobile ? 1.05 : 1);
   }, [hover, isMobile, scale]);
+
+  // Drag-to-rotate around Y with inertia + spring
+  const dragRotYRaw = useMotionValue(0);
+  const dragRotY = useSpring(dragRotYRaw, { stiffness: 140, damping: 20, mass: 0.5 });
+  const dragState = useRef({
+    active: false,
+    startX: 0,
+    startRot: 0,
+    lastX: 0,
+    lastT: 0,
+    velocity: 0,
+    moved: 0,
+    pointerId: 0 as number,
+  });
+
+  const onProductPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const t = performance.now();
+    dragState.current = {
+      active: true,
+      startX: e.clientX,
+      startRot: dragRotYRaw.get(),
+      lastX: e.clientX,
+      lastT: t,
+      velocity: 0,
+      moved: 0,
+      pointerId: e.pointerId,
+    };
+    (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
+    dragRotYRaw.stop();
+  };
+  const onProductPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const s = dragState.current;
+    if (!s.active) return;
+    const dx = e.clientX - s.startX;
+    s.moved = Math.max(s.moved, Math.abs(dx));
+    // 0.6°/px feels responsive without being twitchy
+    dragRotYRaw.set(s.startRot + dx * 0.6);
+    const now = performance.now();
+    const dt = Math.max(1, now - s.lastT);
+    // px/ms → deg/s
+    s.velocity = ((e.clientX - s.lastX) / dt) * 1000 * 0.6;
+    s.lastX = e.clientX;
+    s.lastT = now;
+  };
+  const onProductPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const s = dragState.current;
+    if (!s.active) return;
+    s.active = false;
+    try {
+      (e.currentTarget as HTMLDivElement).releasePointerCapture(s.pointerId);
+    } catch {}
+    if (s.moved < 6) {
+      // treat as tap → full 360° spin from current position
+      animate(dragRotYRaw, dragRotYRaw.get() + 360, {
+        duration: 1.4,
+        ease: [0.22, 1, 0.36, 1],
+      });
+    } else {
+      // inertial glide then settle via the spring wrapper
+      animate(dragRotYRaw, dragRotYRaw.get(), {
+        type: "inertia",
+        velocity: s.velocity,
+        power: 0.7,
+        timeConstant: 350,
+        restDelta: 0.5,
+      });
+    }
+  };
 
   return (
     <section
@@ -204,8 +271,11 @@ export function Hero3D() {
           <motion.div
             onPointerEnter={() => setHover(true)}
             onPointerLeave={() => setHover(false)}
-            onClick={() => !spinning && setSpinning(true)}
-            className="relative cursor-pointer"
+            onPointerDown={onProductPointerDown}
+            onPointerMove={onProductPointerMove}
+            onPointerUp={onProductPointerUp}
+            onPointerCancel={onProductPointerUp}
+            className="relative cursor-grab touch-none active:cursor-grabbing"
             style={{
               rotateX,
               rotateY,
@@ -215,10 +285,7 @@ export function Hero3D() {
             }}
           >
             <motion.div
-              animate={spinning ? { rotateY: 360 } : { rotateY: 0 }}
-              transition={spinning ? { duration: 1.4, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
-              onAnimationComplete={() => spinning && setSpinning(false)}
-              style={{ transformStyle: "preserve-3d" }}
+              style={{ transformStyle: "preserve-3d", rotateY: dragRotY }}
             >
             <motion.img
               src={heroProduct}
