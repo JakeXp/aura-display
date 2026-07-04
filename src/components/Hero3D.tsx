@@ -17,6 +17,7 @@ function useIsMobile() {
 export function Hero3D() {
   const isMobile = useIsMobile();
   const wrapRef = useRef<HTMLDivElement>(null);
+  const [spinning, setSpinning] = useState(false);
 
   // raw pointer position normalized -0.5..0.5
   const px = useMotionValue(0);
@@ -203,7 +204,8 @@ export function Hero3D() {
           <motion.div
             onPointerEnter={() => setHover(true)}
             onPointerLeave={() => setHover(false)}
-            className="relative"
+            onClick={() => !spinning && setSpinning(true)}
+            className="relative cursor-pointer"
             style={{
               rotateX,
               rotateY,
@@ -212,6 +214,12 @@ export function Hero3D() {
               willChange: "transform",
             }}
           >
+            <motion.div
+              animate={spinning ? { rotateY: 360 } : { rotateY: 0 }}
+              transition={spinning ? { duration: 1.4, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }}
+              onAnimationComplete={() => spinning && setSpinning(false)}
+              style={{ transformStyle: "preserve-3d" }}
+            >
             <motion.img
               src={heroProduct}
               alt="Produto de tecnologia premium flutuando em espaço 3D"
@@ -224,6 +232,7 @@ export function Hero3D() {
                 animation: isMobile ? "float-slow 8s ease-in-out infinite" : undefined,
               }}
             />
+            </motion.div>
 
             {/* Glass reflection sweep */}
             <motion.div
